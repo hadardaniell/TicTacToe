@@ -1,0 +1,41 @@
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <TextView
+        android:id="@+id/tvStatus"
+        android:text="Player X turn"
+        android:textSize="22sp"
+        android:layout_marginBottom="20dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+
+    <GridLayout
+        android:rowCount="3"
+        android:columnCount="3"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <Button android:id="@+id/btn0" style="@style/BoardButton"/>
+        <Button android:id="@+id/btn1" style="@style/BoardButton"/>
+        <Button android:id="@+id/btn2" style="@style/BoardButton"/>
+        <Button android:id="@+id/btn3" style="@style/BoardButton"/>
+        <Button android:id="@+id/btn4" style="@style/BoardButton"/>
+        <Button android:id="@+id/btn5" style="@style/BoardButton"/>
+        <Button android:id="@+id/btn6" style="@style/BoardButton"/>
+        <Button android:id="@+id/btn7" style="@style/BoardButton"/>
+        <Button android:id="@+id/btn8" style="@style/BoardButton"/>
+
+    </GridLayout>
+
+    <Button
+        android:id="@+id/btnPlayAgain"
+        android:text="Play Again"
+        android:visibility="gone"
+        android:layout_marginTop="30dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+</LinearLayout>

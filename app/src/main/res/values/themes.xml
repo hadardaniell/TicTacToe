@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.TicTacToe" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="BoardButton">
+        <item name="android:layout_width">90dp</item>
+        <item name="android:layout_height">90dp</item>
+        <item name="android:textSize">28sp</item>
+        <item name="android:layout_margin">6dp</item>
+    </style>
+</resources>
