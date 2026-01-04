@@ -4,7 +4,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -17,90 +16,137 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+// Modern Color Palette
+val BackgroundColor = Color(0xFF121212)
+val CellColor = Color(0xFF1E1E1E)
+val CyanNeon = Color(0xFF03DAC5)        // Color for X
+val PinkNeon = Color(0xFFCF6679)        // Color for O
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            TicTacToeGame()
+            Surface(modifier = Modifier.fillMaxSize(), color = BackgroundColor) {
+                TicTacToeGame()
+            }
         }
     }
 }
 
 @Composable
 fun TicTacToeGame() {
-    // מצב של הלוח
-    var board by remember { mutableStateOf(Array(9) { "" }) }
+    val board = remember { mutableStateListOf<String>().apply { addAll(List(9) { "" }) } }
     var currentPlayer by remember { mutableStateOf("X") }
-    var status by remember { mutableStateOf("Player X turn") }
-    var gameOver by remember { mutableStateOf(false) }
+    var winner by remember { mutableStateOf<String?>(null) }
+    val isDraw = winner == null && board.all { it.isNotEmpty() }
+    val isGameOver = winner != null || isDraw
 
-    // פונקציה לבדוק ניצחון
-    fun checkWin(): Boolean {
-        val wins = listOf(
-            listOf(0,1,2), listOf(3,4,5), listOf(6,7,8),
-            listOf(0,3,6), listOf(1,4,7), listOf(2,5,8),
-            listOf(0,4,8), listOf(2,4,6)
+    fun checkWin(): String? {
+        val winPatterns = listOf(
+            listOf(0, 1, 2), listOf(3, 4, 5), listOf(6, 7, 8),
+            listOf(0, 3, 6), listOf(1, 4, 7), listOf(2, 5, 8),
+            listOf(0, 4, 8), listOf(2, 4, 6)
         )
-        return wins.any { board[it[0]] == currentPlayer && board[it[1]] == currentPlayer && board[it[2]] == currentPlayer }
-    }
-
-    // פונקציה לאתחול המשחק
-    fun resetGame() {
-        board = Array(9) { "" }
-        currentPlayer = "X"
-        status = "Player X turn"
-        gameOver = false
+        for (pattern in winPatterns) {
+            if (board[pattern[0]].isNotEmpty() &&
+                board[pattern[0]] == board[pattern[1]] &&
+                board[pattern[0]] == board[pattern[2]]) {
+                return board[pattern[0]]
+            }
+        }
+        return null
     }
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize().padding(16.dp)
     ) {
         Text(
-            text = status,
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
+            text = "Tic Tac Toe",
+            fontSize = 42.sp,
+            fontWeight = FontWeight.ExtraBold,
+            color = Color.White,
             modifier = Modifier.padding(bottom = 20.dp)
         )
 
-        // הלוח
-        for (i in 0..2) {
-            Row {
-                for (j in 0..2) {
-                    val index = i*3 + j
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .size(100.dp)
-                            .border(2.dp, Color.Black, RoundedCornerShape(4.dp))
-                            .background(Color.LightGray)
-                            .clickable(enabled = !gameOver && board[index].isEmpty()) {
-                                board[index] = currentPlayer
-                                if (checkWin()) {
-                                    status = "Player $currentPlayer won!"
-                                    gameOver = true
-                                } else if (board.all { it.isNotEmpty() }) {
-                                    status = "It's a Draw!"
-                                    gameOver = true
-                                } else {
-                                    currentPlayer = if (currentPlayer == "X") "O" else "X"
-                                    status = "Player $currentPlayer turn"
+        // Status Card with Dynamic Colors
+        Card(
+            colors = CardDefaults.cardColors(containerColor = CellColor),
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth(0.8f).padding(bottom = 32.dp)
+        ) {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(16.dp).fillMaxWidth()) {
+                Text(
+                    text = when {
+                        winner != null -> "Player $winner Wins!"
+                        isDraw -> "It's a Draw!"
+                        else -> "Player $currentPlayer's Turn"
+                    },
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    // DYNAMIC COLOR LOGIC HERE:
+                    color = when (winner) {
+                        "X" -> CyanNeon
+                        "O" -> PinkNeon
+                        else -> Color.White
+                    }
+                )
+            }
+        }
+
+        // Game Grid
+        Column(
+            modifier = Modifier
+                .background(Color.Black, RoundedCornerShape(12.dp))
+                .padding(8.dp)
+        ) {
+            for (i in 0..2) {
+                Row {
+                    for (j in 0..2) {
+                        val index = i * 3 + j
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(100.dp)
+                                .padding(4.dp)
+                                .background(CellColor, RoundedCornerShape(12.dp))
+                                .clickable(enabled = board[index].isEmpty() && !isGameOver) {
+                                    board[index] = currentPlayer
+                                    val winResult = checkWin()
+                                    if (winResult != null) {
+                                        winner = winResult
+                                    } else {
+                                        currentPlayer = if (currentPlayer == "X") "O" else "X"
+                                    }
                                 }
-                            }
-                            .padding(16.dp)
-                    ) {
-                        Text(text = board[index], fontSize = 32.sp, fontWeight = FontWeight.Bold)
+                        ) {
+                            Text(
+                                text = board[index],
+                                fontSize = 50.sp,
+                                fontWeight = FontWeight.Black,
+                                color = if (board[index] == "X") CyanNeon else PinkNeon
+                            )
+                        }
                     }
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(40.dp))
 
-        if (gameOver) {
-            Button(onClick = { resetGame() }) {
-                Text("Play Again")
+        if (isGameOver) {
+            Button(
+                onClick = {
+                    for (i in 0..8) board[i] = ""
+                    winner = null
+                    currentPlayer = "X"
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = CyanNeon),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.height(55.dp).fillMaxWidth(0.6f)
+            ) {
+                Text("Play Again", color = BackgroundColor, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
