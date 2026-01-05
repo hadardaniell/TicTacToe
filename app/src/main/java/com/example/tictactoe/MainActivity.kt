@@ -16,7 +16,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// Modern Color Palette
 val BackgroundColor = Color(0xFF121212)
 val CellColor = Color(0xFF1E1E1E)
 val CyanNeon = Color(0xFF03DAC5)        // Color for X
